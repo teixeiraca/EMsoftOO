@@ -866,6 +866,7 @@ real(kind=dbl)          :: tpi,Znsq, kkl, DBWF, kin, delta, h, lambda, omtl, srt
                            kkk(3), sxy(2) !
 real(kind=sgl)          :: io_real(5), selE, kn, FN(3), tstop, nabsl, etotal, density, Ze, at_wt, bp(4)
 real(kind=sgl),allocatable      :: EkeVs(:), svals(:), auxNH(:,:,:,:), auxSH(:,:,:,:), Z2percent(:)  ! results
+real(kind=sgl)                  :: occnorm 
 real(kind=sgl),allocatable      :: mLPNH(:,:,:,:), mLPSH(:,:,:,:), masterSPNH(:,:,:), masterSPSH(:,:,:)
 integer(kind=irg),allocatable   :: accum_z(:,:,:,:)
 real(kind=dbl),allocatable      :: SGrecip(:,:,:), SGdirec(:,:,:)
@@ -1635,7 +1636,11 @@ write (*,*) 'using kvector transform rule'
      do ix=1,numset
        svals(ix) = real(sum(Lgh(1:nns,1:nns)*Sgh(1:nns,1:nns,ix)))
      end do
-     svals = svals/float(sum(nat(1:numset)))
+     
+     occnorm = sum(real(nat(1:numset), kind=sgl) * &
+                   real(self%ATOM_pos(1:numset,4), kind=sgl))
+     
+     svals = svals/occnorm
 
 ! and store the resulting svals values, applying point group symmetry where needed.
 ! If we are using the Hall space groups, then we need to compute the indices directly
